@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Truyền Thống Nhà Trường - Tôn Sư Trọng Đạo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            touch-action: manipulation;
+            font-weight: 900;
+        }
+        
+        .bg-animated-fun {
+            background: linear-gradient(-45deg, #1e1b4b, #312e81, #4c1d95, #831843, #0f766e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .game-card-vibrant {
+            background: linear-gradient(135deg, #3b0764 0%, #581c87 50%, #701a75 100%);
+            border: 4px solid #fde047;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            border-radius: 1.5rem;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .btn-3d {
+            transition: all 0.1s;
+            text-transform: uppercase;
+            font-weight: 900;
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 0px 0 transparent !important;
+        }
+
+        @keyframes pop { 0% { transform: scale(0.85); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .pop-anim { animation: pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(255, 230, 0, 0.9); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 230, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 230, 0, 0); }
+        }
+        .btn-glow { animation: pulse-glow 1.5s infinite; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #fde047; border-radius: 6px; }
+    </style>
+</head>
+<body class="bg-animated-fun min-h-[100dvh] w-screen flex flex-col text-slate-900 select-none overflow-x-hidden">
+
+    <audio id="sndWin" src="https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3" preload="auto"></audio>
+    <audio id="sndPop" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+    <audio id="sndWrong" src="https://assets.mixkit.co/active_storage/sfx/2570/2570-preview.mp3" preload="auto"></audio>
+
+    <!-- HEADER BAR -->
+    <header class="sticky top-0 h-16 shrink-0 bg-yellow-300 border-b-4 border-pink-600 flex justify-between items-center px-3 sm:px-4 z-30 shadow-md w-full">
+        <div class="flex items-center gap-2">
+            <button onclick="returnToHome()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-600 border-2 border-white text-white flex items-center justify-center shadow hover:bg-purple-700 text-sm sm:text-base font-black shrink-0" title="Về màn hình chính">
+                <i class="fas fa-home"></i>
+            </button>
+            <button onclick="resetScoreAndGame()" class="px-2.5 py-1.5 rounded-xl bg-rose-600 border-2 border-white text-white flex items-center gap-1 shadow hover:bg-rose-700 text-xs sm:text-sm font-black shrink-0" title="Chơi lại từ 0 điểm">
+                <i class="fas fa-redo"></i> <span>Chơi Lại (0đ)</span>
+            </button>
+            <h1 class="text-xs sm:text-sm font-black text-purple-950 uppercase tracking-tight truncate max-w-[110px] sm:max-w-none">
+                TÔN SƯ TRỌNG ĐẠO
+            </h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <div class="bg-white px-3 py-1.5 rounded-xl flex items-center gap-1.5 border-2 border-pink-600 shadow-sm shrink-0">
+                <i class="fas fa-star text-yellow-500 text-base sm:text-lg animate-spin"></i>
+                <span id="scoreDisplay" class="font-black text-base sm:text-xl text-pink-600">0</span>
+            </div>
+            <button onclick="toggleFullScreen()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-purple-600 border-2 border-white text-white flex items-center justify-center shadow hover:bg-purple-700 text-sm sm:text-base font-black shrink-0">
+                <i id="fsIcon" class="fas fa-expand"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 relative flex flex-col p-3 sm:p-4 w-full max-w-2xl mx-auto my-auto">
+        
+        <!-- MÀN HÌNH CHÍNH (6 VÒNG TRỰC TIẾP) -->
+        <div id="startScreen" class="absolute inset-0 flex flex-col items-center justify-center p-2 sm:p-3 z-50 bg-purple-950/98 backdrop-blur-md w-full h-full overflow-y-auto">
+            <div class="game-card-vibrant p-4 sm:p-6 text-center w-full max-w-lg my-auto flex flex-col justify-center items-center relative text-white">
+                <i class="fas fa-graduation-cap absolute top-3 left-3 text-2xl sm:text-3xl text-yellow-400 animate-spin z-20"></i>
+                <i class="fas fa-heart absolute top-3 right-3 text-2xl sm:text-3xl text-pink-400 animate-bounce z-20"></i>
+                
+                <h2 class="text-xl sm:text-3xl font-black text-yellow-300 mb-2.5 uppercase tracking-wide drop-shadow">
+                    <span class="block text-pink-300 text-sm sm:text-base mb-1">CHỦ ĐỀ: TUẦN 9</span>
+                    <span class="text-yellow-300 text-lg sm:text-2xl drop-shadow">TÔN SƯ TRỌNG ĐẠO & TRUYỀN THỐNG NHÀ TRƯỜNG</span>
+                </h2>
+                
+                <div class="bg-indigo-900/90 rounded-2xl p-2.5 sm:p-3 border-2 border-yellow-400 mb-3 w-full shadow-inner">
+                    <p class="text-xs sm:text-sm text-yellow-200 font-black">🎓 CHỌN VÒNG THỬ THÁCH HOẶC CHƠI TẤT CẢ! 🎓</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 mb-3 w-full">
+                    <button onclick="startSpecificRound(0)" class="btn-3d bg-gradient-to-b from-yellow-400 to-orange-500 text-purple-950 font-black py-2.5 px-2 rounded-xl shadow border-2 border-white text-xs sm:text-sm uppercase">Vòng 1: Phát Động</button>
+                    <button onclick="startSpecificRound(1)" class="btn-3d bg-gradient-to-b from-pink-400 to-purple-500 text-white font-black py-2.5 px-2 rounded-xl shadow border-2 border-white text-xs sm:text-sm uppercase">Vòng 2: Kế Hoạch 20-11</button>
+                    <button onclick="startSpecificRound(2)" class="btn-3d bg-gradient-to-b from-cyan-400 to-blue-500 text-white font-black py-2.5 px-2 rounded-xl shadow border-2 border-white text-xs sm:text-sm uppercase">Vòng 3: Phòng Truyền Thống</button>
+                    <button onclick="startSpecificRound(3)" class="btn-3d bg-gradient-to-b from-emerald-400 to-green-600 text-white font-black py-2.5 px-2 rounded-xl shadow border-2 border-white text-xs sm:text-sm uppercase">Vòng 4: Viết Bài Giới Thiệu</button>
+                    <button onclick="startSpecificRound(4)" class="btn-3d bg-gradient-to-b from-purple-400 to-indigo-600 text-white font-black py-2.5 px-2 rounded-xl shadow border-2 border-white text-xs sm:text-sm uppercase">Vòng 5: Xử Lý Tình Huống</button>
+                    <button onclick="startSpecificRound(5)" class="btn-3d bg-gradient-to-b from-amber-400 to-red-500 text-white font-black py-2.5 px-2 rounded-xl shadow border-2 border-white text-xs sm:text-sm uppercase">Vòng 6: Tổng Kết Tri Ân</button>
+                </div>
+                
+                <button onclick="startGame()" class="btn-3d btn-glow bg-gradient-to-b from-yellow-400 to-orange-500 text-purple-950 text-sm sm:text-base font-black py-3 px-4 rounded-xl shadow border-2 border-white uppercase w-full flex items-center justify-center gap-2">
+                    <i class="fas fa-play-circle text-lg sm:text-xl"></i> CHƠI TẤT CẢ (TỪ VÒNG 1)
+                </button>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH KÉO THẢ NHÂN VẬT / ĐỒ DÙNG -->
+        <div id="dndScreen" class="hidden absolute inset-0 flex-col p-2 sm:p-3 z-25 w-full h-full overflow-y-auto bg-purple-950/98">
+            <div class="flex items-center justify-between mb-1.5 shrink-0 px-1 w-full">
+                <div class="flex items-center gap-2">
+                    <button onclick="returnToHome()" class="px-2.5 py-1 bg-purple-600 text-white font-black rounded-xl text-xs border-2 border-white shadow hover:bg-purple-700 flex items-center gap-1 shrink-0">
+                        <i class="fas fa-home"></i> Trang chủ
+                    </button>
+                    <span class="px-2.5 py-1 bg-yellow-300 text-purple-900 font-black rounded-full text-xs border-2 border-pink-600 uppercase shadow truncate max-w-[130px]" id="dndLevelTitle">Vòng Kéo Thả</span>
+                </div>
+                <span class="font-black text-white bg-pink-600 px-2.5 py-1 rounded-full border-2 border-white text-xs shadow shrink-0">KÉO THẢ</span>
+            </div>
+
+            <div class="bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-600 px-3 py-2 rounded-xl border-2 border-white shadow-sm w-full text-center shrink-0 mb-2">
+                <h3 id="dndInstruction" class="text-xs sm:text-sm font-black text-yellow-100 uppercase tracking-wide drop-shadow">Kéo thả các mục vào đúng nhóm tương ứng!</h3>
+            </div>
+
+            <div class="game-card-vibrant p-3 flex flex-col gap-3 my-auto w-full text-white shadow-xl">
+                <div class="bg-indigo-950/90 p-2.5 rounded-xl border-2 border-yellow-400 shadow-inner">
+                    <p class="text-[11px] text-yellow-300 font-black mb-1.5 text-center">🎯 THẺ CẦN KÉO:</p>
+                    <div id="dndDraggables" class="flex flex-wrap justify-center gap-2"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5" id="dndDropzones"></div>
+
+                <div id="dndFeedback" class="hidden text-center p-2 rounded-xl font-black text-xs sm:text-sm"></div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH TRẮC NGHIỆM ĐA DẠNG -->
+        <div id="quizScreen" class="hidden absolute inset-0 z-20 p-2 sm:p-3 flex flex-col w-full h-full overflow-y-auto bg-purple-950/98 custom-scrollbar">
+            <div class="flex items-center justify-between mb-1.5 shrink-0 px-1 w-full">
+                <div class="flex items-center gap-2">
+                    <button onclick="returnToHome()" class="px-2.5 py-1 bg-purple-600 text-white font-black rounded-xl text-xs border-2 border-white shadow hover:bg-purple-700 flex items-center gap-1 shrink-0">
+                        <i class="fas fa-home"></i> Trang chủ
+                    </button>
+                    <span class="px-2.5 py-1 bg-yellow-300 text-purple-900 font-black rounded-full text-xs border-2 border-pink-600 uppercase shadow truncate max-w-[130px]" id="quizLevelTitle">Vòng Thử Thách</span>
+                </div>
+                <span class="font-black text-white bg-pink-600 px-2.5 py-1 rounded-full border-2 border-white text-xs shadow shrink-0">CÂU <span id="qCurrent">1</span>/5</span>
+            </div>
+            
+            <div class="w-full bg-white/30 rounded-full h-2 mb-1.5 shrink-0 shadow-inner overflow-hidden border border-pink-500">
+                <div id="quizProgress" class="bg-gradient-to-r from-yellow-400 via-pink-400 to-cyan-300 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div class="w-full game-card-vibrant p-3 sm:p-4 flex flex-col gap-2.5 text-white shadow-xl my-auto">
+                <div class="bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-600 px-3 py-1.5 rounded-xl border-2 border-white shadow-sm w-full text-center shrink-0">
+                    <h3 class="text-xs sm:text-sm font-black text-yellow-100 uppercase tracking-wide drop-shadow whitespace-normal break-words leading-tight">
+                        <i class="fas fa-bullseye mr-1 text-white"></i> <span id="quizInstruction">Chọn đáp án đúng nhất</span>
+                    </h3>
+                </div>
+
+                <div id="quizContainer" class="flex flex-col sm:flex-row items-center gap-2.5 w-full shrink-0 bg-indigo-950/90 p-2.5 rounded-xl border-2 border-yellow-400 shadow-md">
+                    <div class="p-1 bg-white rounded-lg shadow border border-pink-200 shrink-0">
+                        <img id="quizImage" src="" alt="Hình minh họa" class="w-20 h-16 sm:w-28 sm:h-20 rounded-md object-cover">
+                    </div>
+                    <h3 id="quizQuestion" class="text-xs sm:text-sm font-black text-yellow-200 leading-snug flex-1 text-center sm:text-left break-words w-full">Nội dung câu hỏi?</h3>
+                </div>
+                
+                <div id="quizOptions" class="w-full shrink-0 grid grid-cols-1 gap-2"></div>
+
+                <div id="quizFeedback" class="hidden shrink-0 w-full p-2.5 rounded-xl font-black text-xs sm:text-sm shadow-md border-2"></div>
+                
+                <div id="nextQuestionBtnContainer" class="hidden text-center w-full shrink-0 pt-1 pb-1">
+                    <button onclick="nextQuestion()" class="btn-3d btn-glow bg-gradient-to-r from-green-400 to-emerald-600 text-white text-sm sm:text-base font-black py-2.5 px-5 rounded-xl shadow border-2 border-white uppercase">
+                        TIẾP TỤC <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL HOÀN THÀNH VÒNG -->
+        <div id="levelCompleteModal" class="hidden absolute inset-0 bg-purple-950/98 z-40 flex items-center justify-center p-3 backdrop-blur-sm w-full h-full">
+            <div class="game-card-vibrant p-4 text-center border-4 border-yellow-400 shadow-2xl pop-anim max-w-sm w-full text-white flex flex-col items-center justify-center my-auto">
+                <i class="fas fa-star text-4xl sm:text-5xl text-yellow-400 mb-2 animate-bounce"></i>
+                <h3 id="modalTitle" class="text-base sm:text-lg font-black text-yellow-300 mb-1 uppercase drop-shadow">HOÀN THÀNH VÒNG!</h3>
+                <div class="bg-indigo-950/90 border-2 border-yellow-400 rounded-xl p-2.5 my-2 w-full shadow-inner">
+                    <p class="text-yellow-200 font-black text-xs">Tổng điểm tích lũy:</p>
+                    <p id="modalScoreDisplay" class="text-2xl sm:text-3xl font-black text-pink-300">0</p>
+                </div>
+                <p id="modalQuestionText" class="text-white font-black text-xs sm:text-sm mb-3 leading-snug">Bạn có muốn tiếp tục chơi vòng tiếp theo?</p>
+                
+                <div class="flex flex-col gap-2 w-full">
+                    <button onclick="nextLevel()" id="modalBtnText" class="btn-3d w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white font-black py-2.5 px-3 rounded-xl shadow border-2 border-white text-xs uppercase flex items-center justify-center gap-1.5">
+                        CHƠI TIẾP VÒNG KẾ <i class="fas fa-forward"></i>
+                    </button>
+                    <button onclick="returnToHome()" class="btn-3d w-full bg-gradient-to-r from-slate-700 to-slate-900 text-white font-black py-2.5 px-3 rounded-xl shadow border-2 border-white text-xs uppercase flex items-center justify-center gap-1.5">
+                        <i class="fas fa-home"></i> VỀ MÀN HÌNH CHÍNH
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH TỔNG KẾT -->
+        <div id="endScreen" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center p-3 bg-purple-950/98 backdrop-blur-md w-full h-full">
+            <div id="confettiContainer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+            <div class="game-card-vibrant p-4 text-center max-w-sm w-full border-4 border-yellow-400 shadow-2xl relative z-20 text-white flex flex-col items-center justify-center my-auto">
+                <i class="fas fa-trophy text-4xl sm:text-5xl text-yellow-400 mb-2 animate-bounce"></i>
+                <h2 class="text-lg sm:text-xl font-black text-yellow-300 mb-1 uppercase drop-shadow">HOÀN TẤT 6 VÒNG CHỦ ĐỀ!</h2>
+                <p class="text-xs text-yellow-100 font-black mb-1">Điểm số tổng cộng</p>
+                <div class="text-3xl sm:text-4xl font-black text-pink-300 mb-3" id="finalScore">0</div>
+                <div class="flex flex-col gap-2 w-full">
+                    <button onclick="nextGameSession()" class="btn-3d btn-glow bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs font-black py-2.5 px-3 rounded-xl shadow border-2 border-white uppercase w-full">
+                        <i class="fas fa-redo-alt mr-1.5"></i> CHƠI LẠI TỪ ĐẦU (0Đ)
+                    </button>
+                    <button onclick="returnToHome()" class="btn-3d bg-gradient-to-r from-slate-700 to-slate-900 text-white font-black py-2.5 px-3 rounded-xl shadow border-2 border-white text-xs uppercase w-full">
+                        <i class="fas fa-home mr-1.5"></i> VỀ MÀN HÌNH CHÍNH
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const roundsDataBank = [
+            // VÒNG 1: Phát Động (Trắc nghiệm + Đúng/Sai)
+            [
+                {
+                    type: 'quiz',
+                    title: 'Vòng 1 - Câu hỏi 1: Mục tiêu tuần 9',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG NHẤT VỀ MỤC TIÊU CHỦ ĐỀ TÔN SƯ TRỌNG ĐẠO!',
+                    question: 'Chủ đề tháng 11 hướng tới ngày lễ trọng đại nào của các thầy cô giáo?',
+                    image: 'https://placehold.co/160x110/1e3a8a/ffffff?text=20-11',
+                    options: [
+                        { text: 'A. Ngày Nhà giáo Việt Nam 20 - 11.', isCorrect: true },
+                        { text: 'B. Ngày thành lập Đội TNTP Hồ Chí Minh.', isCorrect: false },
+                        { text: 'C. Ngày khai giảng năm học mới.', isCorrect: false },
+                        { text: 'D. Ngày Quốc tế Phụ nữ 8 - 3.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Ngày 20 tháng 11 là dịp toàn xã hội tôn vinh các thầy cô giáo.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 1 - Câu hỏi 2: Hoạt động đội',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ THAM GIA HOẠT ĐỘNG!',
+                    question: 'Học sinh tiểu học tham gia các hoạt động giáo dục của tổ chức nào?',
+                    image: 'https://placehold.co/160x110/0e7490/ffffff?text=Đội+Thiếu+Niên',
+                    options: [
+                        { text: 'A. Đội Thiếu niên Tiền phong Hồ Chí Minh.', isCorrect: true },
+                        { text: 'B. Hội chữ thập đỏ quốc tế.', isCorrect: false },
+                        { text: 'C. Đoàn thanh niên cộng sản.', isCorrect: false },
+                        { text: 'D. Câu lạc bộ thể thao người lớn.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng vậy! Đội TNTP Hồ Chí Minh là tổ chức thân thiết của thiếu nhi Việt Nam.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 1 - Câu hỏi 3: Đúng hay Sai',
+                    instruction: 'XÁC ĐỊNH ĐÚNG HAY SAI!',
+                    question: 'Nhận định: "Khi gặp thầy cô giáo ở trường, em cần khoanh tay chào hỏi lễ phép."',
+                    image: 'https://placehold.co/160x110/b91c1c/ffffff?text=Lễ+Phép',
+                    options: [
+                        { text: 'A. Đúng - Thể hiện truyền thống Tôn sư trọng đạo.', isCorrect: true },
+                        { text: 'B. Sai - Không cần chào hỏi nếu không thích.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Lễ phép chào hỏi là nét đẹp truyền thống của học sinh ngoan.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 1 - Câu hỏi 4: Ý nghĩa ngày lễ',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ TRUYỀN THỐNG!',
+                    question: 'Truyền thống "Tôn sư trọng đạo" của dân tộc ta nhắc nhở điều gì?',
+                    image: 'https://placehold.co/160x110/9333ea/ffffff?text=Tri+Ân',
+                    options: [
+                        { text: 'A. Luôn biết ơn, kính trọng và ghi nhớ công ơn dạy dỗ của thầy cô.', isCorrect: true },
+                        { text: 'B. Chỉ cần học giỏi không cần quan tâm thầy cô.', isCorrect: false },
+                        { text: 'C. Chỉ biết ơn cha mẹ ở nhà.', isCorrect: false },
+                        { text: 'D. Không cần quan tâm đến lịch sử nhà trường.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng rồi! Tôn sư trọng đạo là đạo lý quý báu từ ngàn đời nay.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 1 - Câu hỏi 5: Lời khuyên xử lý',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ GIẢI QUYẾT VẤN ĐỀ!',
+                    question: 'Nếu có hiểu lầm hoặc mâu thuẫn nhỏ với thầy cô, em nên làm gì?',
+                    image: 'https://placehold.co/160x110/15803d/ffffff?text=Giải+Quyết',
+                    options: [
+                        { text: 'A. Bình tĩnh trò chuyện, lắng nghe và xin lỗi nếu mình làm sai.', isCorrect: true },
+                        { text: 'B. Cãi tay đôi hoặc bỏ học để phản đối.', isCorrect: false },
+                        { text: 'C. Kể xấu thầy cô với các bạn khác.', isCorrect: false },
+                        { text: 'D. Giận dỗi không thèm làm bài tập.', isCorrect: false }
+                    ],
+                    explanation: 'Tuyệt vời! Giao tiếp cởi mở và chân thành giúp tháo gỡ mọi hiểu lầm.'
+                }
+            ],
+
+            // VÒNG 2: Lập Kế Hoạch Tổ Chức (Kéo Thả Ghép Nhiệm Vụ)
+            [
+                {
+                    type: 'dnd',
+                    title: 'Vòng 2 - Thử Thách Kế Hoạch 20-11',
+                    instruction: 'KÉO CÁC NHIỆM VỤ VÀO ĐÚNG NHÓM PHÂN CÔNG!',
+                    draggables: [
+                        { id: 'd1', name: 'Làm báo tường', match: 'z1', color: 'bg-pink-600 text-white' },
+                        { id: 'd2', name: 'Tập văn nghệ', match: 'z1', color: 'bg-purple-600 text-white' },
+                        { id: 'd3', name: 'Lau bảng, trang trí lớp', match: 'z2', color: 'bg-blue-600 text-white' },
+                        { id: 'd4', name: 'Làm thiệp chúc mừng', match: 'z2', color: 'bg-emerald-600 text-white' }
+                    ],
+                    targets: [
+                        { id: 'z1', name: 'Sản Phẩm Tri Ân', icon: 'fa-paint-brush', color: 'text-pink-300', bg: 'bg-indigo-950 border-pink-400 border-2' },
+                        { id: 'z2', name: 'Công Tác Chuẩn Bị', icon: 'fa-hands-helping', color: 'text-yellow-300', bg: 'bg-indigo-950 border-yellow-400 border-2' }
+                    ],
+                    explanation: 'Xuất sắc! Phân công công việc rõ ràng giúp hoạt động 20-11 thành công rực rỡ.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 2 - Câu hỏi 2: Lựa chọn hoạt động',
+                    instruction: 'CHỌN HOẠT ĐỘNG THIẾT THỰC CHÀO MỪNG 20-11!',
+                    question: 'Trong các hoạt động sau, hoạt động nào thường được lớp tổ chức để tri ân thầy cô?',
+                    image: 'https://placehold.co/160x110/1e40af/ffffff?text=Kế+Hoạch',
+                    options: [
+                        { text: 'A. Làm báo tường, vẽ tranh, tập văn nghệ chào mừng 20-11.', isCorrect: true },
+                        { text: 'B. Tổ chức cắm trại ngủ qua đêm ngoài biển xa.', isCorrect: false },
+                        { text: 'C. Thi ăn uống nhanh giữa các thầy cô.', isCorrect: false },
+                        { text: 'D. Nghỉ học ở nhà đi du lịch dài ngày.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Làm báo tường và tập văn nghệ là những hoạt động ý nghĩa tri ân thầy cô.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 2 - Câu hỏi 3: Phân công nhiệm vụ',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ TỔ CHỨC CÔNG VIỆC!',
+                    question: 'Khi lập kế hoạch tổ chức sự kiện tri ân, việc phân công nhiệm vụ cho từng nhóm nhằm mục đích gì?',
+                    image: 'https://placehold.co/160x110/0284c7/ffffff?text=Phân+Công',
+                    options: [
+                        { text: 'A. Giúp công việc hoàn thành nhanh chóng, hiệu quả và ai cũng có trách nhiệm.', isCorrect: true },
+                        { text: 'B. Để một bạn làm hết còn các bạn khác đi chơi.', isCorrect: false },
+                        { text: 'C. Làm cho lớp trở nên phức tạp hơn.', isCorrect: false },
+                        { text: 'D. Trốn tránh các bài kiểm tra văn hóa.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng vậy! Phân công rõ ràng giúp tập thể đoàn kết và hoàn thành tốt kế hoạch.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 2 - Câu hỏi 4: Thời gian thực hiện',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ TIẾN ĐỘ!',
+                    question: 'Để chuẩn bị một sản phẩm báo tường hoặc tập văn nghệ chu đáo cần thời gian bao lâu?',
+                    image: 'https://placehold.co/160x110/047857/ffffff?text=Thời+Gian',
+                    options: [
+                        { text: 'A. Cần có kế hoạch trước từ 1 đến 2 tuần.', isCorrect: true },
+                        { text: 'B. Chỉ cần làm trong 5 phút trước giờ diễn.', isCorrect: false },
+                        { text: 'C. Chờ đến đúng ngày 20-11 mới bắt đầu nghĩ.', isCorrect: false },
+                        { text: 'D. Không cần chuẩn bị gì cả.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng rồi! Chuẩn bị sớm giúp sản phẩm đạt chất lượng cao nhất.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 2 - Câu hỏi 5: Tổng kết kế hoạch',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ BÁO CÁO!',
+                    question: 'Sau khi hoàn thành sự kiện tri ân, ban tổ chức các lớp cần làm gì tiếp theo?',
+                    image: 'https://placehold.co/160x110/b45309/ffffff?text=Báo+Cáo',
+                    options: [
+                        { text: 'A. Báo cáo tổng kết hoạt động trước toàn trường hoặc thầy cô.', isCorrect: true },
+                        { text: 'B. Giữ im lặng không cho ai biết kết quả.', isCorrect: false },
+                        { text: 'C. Vứt bỏ tất cả sản phẩm vừa làm.', isCorrect: false },
+                        { text: 'D. Nghỉ học một tuần liền.', isCorrect: false }
+                    ],
+                    explanation: 'Tuyệt vời! Báo cáo tổng kết giúp đánh giá rút kinh nghiệm cho các hoạt động sau.'
+                }
+            ],
+
+            // VÒNG 3: Phòng Truyền Thống Nhà Trường (Đúng / Sai nhanh)
+            [
+                {
+                    type: 'quiz',
+                    title: 'Vòng 3 - Câu hỏi 1: Quy tắc tham quan',
+                    instruction: 'XÁC ĐỊNH ĐÚNG HAY SAI KHI VÀO PHÒNG TRUYỀN THỐNG!',
+                    question: 'Nhận định: "Khi bước vào phòng truyền thống nhà trường, học sinh cần giữ trật tự và không tự ý chạm vào hiện vật."',
+                    image: 'https://placehold.co/160x110/be185d/ffffff?text=Trật+Tự',
+                    options: [
+                        { text: 'A. Đúng - Thể hiện sự tôn nghiêm và tôn trọng lịch sử.', isCorrect: true },
+                        { text: 'B. Sai - Được tự do chạy nhảy nô đùa thoải mái.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Giữ trật tự và tuân thủ nội quy là điều bắt buộc khi tham quan.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 3 - Câu hỏi 2: Khám phá phòng truyền thống',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ PHÒNG TRUYỀN THỐNG!',
+                    question: 'Tham quan phòng truyền thống nhà trường giúp học sinh tìm hiểu điều gì?',
+                    image: 'https://placehold.co/160x110/0284c7/ffffff?text=Khám+Phá',
+                    options: [
+                        { text: 'A. Lịch sử hình thành, các thành tích và truyền thống vẻ vang của trường.', isCorrect: true },
+                        { text: 'B. Giá tiền của các trang thiết bị máy tính trong trường.', isCorrect: false },
+                        { text: 'C. Thực đơn ăn uống tại căn tin nhà trường.', isCorrect: false },
+                        { text: 'D. Sơ đồ chỗ ngồi của các thầy cô hiệu trưởng.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Phòng truyền thống lưu giữ những dấu mốc tự hào của nhà trường.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 3 - Câu hỏi 3: Ghi chép thông tin',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG KHI THAM QUAN!',
+                    question: 'Khi tham quan phòng truyền thống, em nên mang theo dụng cụ gì để làm bài giới thiệu?',
+                    image: 'https://placehold.co/160x110/7c3aed/ffffff?text=Sổ+Tay',
+                    options: [
+                        { text: 'A. Sổ tay và bút để ghi chép lại các thông tin quan trọng.', isCorrect: true },
+                        { text: 'B. Đồ ăn vặt và nước ngọt có gas.', isCorrect: false },
+                        { text: 'C. Bóng đá để chơi trong phòng trưng bày.', isCorrect: false },
+                        { text: 'D. Loa thùng phát nhạc thật lớn.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng vậy! Sổ tay và bút giúp em lưu giữ các tư liệu lịch sử chính xác.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 3 - Câu hỏi 4: Hiện vật trưng bày',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ HIỆN VẬT!',
+                    question: 'Trong phòng truyền thống thường trưng bày những hiện vật gì?',
+                    image: 'https://placehold.co/160x110/16a34a/ffffff?text=Bằng+Khen',
+                    options: [
+                        { text: 'A. Cờ thi đua, bằng khen, hình ảnh các thế hệ thầy trò và sản phẩm tiêu biểu.', isCorrect: true },
+                        { text: 'B. Đồ chơi điện tử đời mới nhất.', isCorrect: false },
+                        { text: 'C. Quần áo thời trang mùa đông.', isCorrect: false },
+                        { text: 'D. Đồ dùng gia đình cá nhân.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Đó là những phần thưởng cao quý ghi nhận thành tích của nhà trường.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 3 - Câu hỏi 5: Tinh thần tự hào',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ CẢM XÚC!',
+                    question: 'Hiểu về truyền thống vẻ vang của trường mang lại cho em cảm xúc gì?',
+                    image: 'https://placehold.co/160x110/ea580c/ffffff?text=Tự+Hào',
+                    options: [
+                        { text: 'A. Cảm thấy tự hào và có ý thức phấn đấu học tập rèn luyện tốt hơn.', isCorrect: true },
+                        { text: 'B. Cảm thấy bình thường không quan trọng.', isCorrect: false },
+                        { text: 'C. Cảm thấy lo lắng sợ hãi.', isCorrect: false },
+                        { text: 'D. Muốn xin chuyển trường ngay lập tức.', isCorrect: false }
+                    ],
+                    explanation: 'Tuyệt vời! Truyền thống nhà trường là động lực để mỗi học sinh rèn luyện tiến bộ.'
+                }
+            ],
+
+            // VÒNG 4: Viết Bài Giới Thiệu (Kéo Thả Bố Cục Bài Viết)
+            [
+                {
+                    type: 'dnd',
+                    title: 'Vòng 4 - Thử Thách Bố Cục Bài Viết',
+                    instruction: 'KÉO CÁC PHẦN VÀO ĐÚNG CẤU TRÚC BÀI GIỚI THIỆU!',
+                    draggables: [
+                        { id: 'b1', name: 'Giới thiệu tên trường & truyền thống chung', match: 's1', color: 'bg-blue-600 text-white' },
+                        { id: 'b2', name: 'Kể tên thành tích & các mốc son nổi bật', match: 's2', color: 'bg-emerald-600 text-white' },
+                        { id: 'b3', name: 'Nêu cảm nghĩ & lời hứa phấn đấu', match: 's3', color: 'bg-purple-600 text-white' }
+                    ],
+                    targets: [
+                        { id: 's1', name: 'Mở Bài', icon: 'fa-book-open', color: 'text-blue-300', bg: 'bg-indigo-950 border-blue-400 border-2' },
+                        { id: 's2', name: 'Thân Bài', icon: 'fa-align-left', color: 'text-emerald-300', bg: 'bg-indigo-950 border-emerald-400 border-2' },
+                        { id: 's3', name: 'Kết Bài', icon: 'fa-flag-checkered', color: 'text-purple-300', bg: 'bg-indigo-950 border-purple-400 border-2' }
+                    ],
+                    explanation: 'Hoàn hảo! Bố cục 3 phần rõ ràng giúp bài viết giới thiệu truyền thống nhà trường thêm sinh động và thuyết phục.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 4 - Câu hỏi 2: Nội dung bài viết',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG KHI VIẾT BÀI GIỚI THIỆU!',
+                    question: 'Khi viết bài giới thiệu về các truyền thống của nhà trường, phần mở đầu cần nêu điều gì?',
+                    image: 'https://placehold.co/160x110/4f46e5/ffffff?text=Mở+Đầu',
+                    options: [
+                        { text: 'A. Giới thiệu tên trường và khái quát niềm tự hào về truyền thống nhà trường.', isCorrect: true },
+                        { text: 'B. Kể tên các món ăn yêu thích của học sinh.', isCorrect: false },
+                        { text: 'C. Viết danh sách số điện thoại của bạn bè.', isCorrect: false },
+                        { text: 'D. Kể chuyện cười không liên quan.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Phần mở đầu giới thiệu khái quát giúp người đọc nắm bắt chủ đề.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 4 - Câu hỏi 3: Kể tên truyền thống',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ CÁC THÀNH TÍCH!',
+                    question: 'Trong bài giới thiệu truyền thống, nội dung thân bài không thể thiếu phần nào?',
+                    image: 'https://placehold.co/160x110/0284c7/ffffff?text=Thành+Tích',
+                    options: [
+                        { text: 'A. Kể tên các truyền thống dạy tốt, học tốt và các thành tích nổi bật của trường.', isCorrect: true },
+                        { text: 'B. Liệt kê giá tiền xây dựng phòng học.', isCorrect: false },
+                        { text: 'C. Kế hoạch đi mua sắm cá nhân.', isCorrect: false },
+                        { text: 'D. Thời gian biểu nghỉ hè.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng vậy! Các thành tích dạy và học là cốt lõi của truyền thống nhà trường.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 4 - Câu hỏi 4: Trình bày bài viết',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ HÌNH THỨC TRÌNH BÀY!',
+                    question: 'Để bài viết giới thiệu thêm sinh động, em có thể kết hợp thêm điều gì?',
+                    image: 'https://placehold.co/160x110/166534/ffffff?text=Hình+Ảnh',
+                    options: [
+                        { text: 'A. Hình ảnh chụp hoạt động, tranh vẽ minh họa hoặc các mẩu chuyện nhỏ.', isCorrect: true },
+                        { text: 'B. Các ký hiệu chữ số bí mật khó hiểu.', isCorrect: false },
+                        { text: 'C. Hình dán hoạt hình không liên quan.', isCorrect: false },
+                        { text: 'D. Để trang giấy hoàn toàn trống trơn.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng rồi! Hình ảnh và tranh vẽ giúp bài viết trực quan và thu hút hơn rất nhiều.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 4 - Câu hỏi 5: Chia sẻ sản phẩm',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG KHI HOÀN THÀNH!',
+                    question: 'Sau khi viết xong bài giới thiệu, việc chia sẻ với các bạn trong lớp mang lại lợi ích gì?',
+                    image: 'https://placehold.co/160x110/9333ea/ffffff?text=Chia+Sẻ',
+                    options: [
+                        { text: 'A. Giúp các bạn cùng tìm hiểu thêm và thêm yêu quý mái trường chung.', isCorrect: true },
+                        { text: 'B. Để so bì xem ai viết chữ đẹp hơn.', isCorrect: false },
+                        { text: 'C. Để giấu đi không cho ai đọc.', isCorrect: false },
+                        { text: 'D. Không có ý nghĩa gì.', isCorrect: false }
+                    ],
+                    explanation: 'Tuyệt vời! Chia sẻ giúp lan tỏa niềm tự hào trường lớp đến tất cả mọi người.'
+                }
+            ],
+
+            // VÒNG 5: Xử Lý Tình Huống Giao Tiếp Thầy Trò (Đúng / Sai + Trắc nghiệm)
+            [
+                {
+                    type: 'quiz',
+                    title: 'Vòng 5 - Câu hỏi 1: Mang vác nặng',
+                    instruction: 'CHỌN CÁCH ỨNG XỬ ĐÚNG ĐẮN NHẤT!',
+                    question: 'Thấy cô giáo đang mang một chồng vở bài tập rất nặng lên lớp, em sẽ làm gì?',
+                    image: 'https://placehold.co/160x110/3b82f6/ffffff?text=Giúp+Cô',
+                    options: [
+                        { text: 'A. Lễ phép chạy lại xin phép được giúp cô mang bớt lên phòng học.', isCorrect: true },
+                        { text: 'B. Lảng tránh đi chỗ khác vì sợ mệt.', isCorrect: false },
+                        { text: 'C. Đứng nhìn và cười lớn.', isCorrect: false },
+                        { text: 'D. Giả vờ không nhìn thấy cô.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Giúp đỡ thầy cô là việc làm thể hiện lòng kính trọng và biết ơn.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 5 - Câu hỏi 2: Khi bị nhắc nhở',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG KHI BỊ NHẮC NHỞ!',
+                    question: 'Khi bị thầy cô nhắc nhở vì mắc lỗi trong giờ học, em nên có thái độ thế nào?',
+                    image: 'https://placehold.co/160x110/0284c7/ffffff?text=Nhận+Lỗi',
+                    options: [
+                        { text: 'A. Lắng nghe cầu thị, nhận lỗi và hứa sẽ sửa chữa tiến bộ.', isCorrect: true },
+                        { text: 'B. Cãi lại ngay lập tức để bảo vệ ý kiến bản thân.', isCorrect: false },
+                        { text: 'C. Khóc lóc dỗi hờn và bỏ ra ngoài lớp.', isCorrect: false },
+                        { text: 'D. Buông lời hỗn láo với thầy cô.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng vậy! Biết nhận lỗi và sửa lỗi là biểu hiện của học sinh ngoan ngoãn.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 5 - Câu hỏi 3: Đúng hay Sai',
+                    instruction: 'XÁC ĐỊNH ĐÚNG HAY SAI!',
+                    question: 'Nhận định: "Món quà quý giá nhất dâng tặng thầy cô nhân ngày 20-11 là điểm 10 chăm ngoan."',
+                    image: 'https://placehold.co/160x110/eab308/ffffff?text=Điểm+10',
+                    options: [
+                        { text: 'A. Đúng - Thầy cô luôn mong học trò chăm ngoan, học giỏi.', isCorrect: true },
+                        { text: 'B. Sai - Thầy cô chỉ thích những món quà đắt tiền.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Sự chăm ngoan và tiến bộ của học sinh là niềm hạnh phúc lớn nhất của thầy cô.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 5 - Câu hỏi 4: Thăm thầy cô cũ',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ UỐNG NƯỚC NHỚ NGUỒN!',
+                    question: 'Khi đã lên lớp lớn hoặc ra trường, nếu có dịp gặp lại thầy cô giáo cũ, em nên làm gì?',
+                    image: 'https://placehold.co/160x110/10b981/ffffff?text=Thăm+Thầy',
+                    options: [
+                        { text: 'A. Lễ phép chào hỏi, hỏi thăm sức khỏe và bày tỏ lòng biết ơn.', isCorrect: true },
+                        { text: 'B. Giả vờ không quen biết để đi qua.', isCorrect: false },
+                        { text: 'C. Trốn tránh vì ngại ngùng.', isCorrect: false },
+                        { text: 'D. Nhờ bạn gọi hộ chứ không dám gặp.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng rồi! "Uống nước nhớ nguồn" là đạo lý tốt đẹp của học trò Việt Nam.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 5 - Câu hỏi 5: Hợp tác với bạn bè',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ ĐOÀN KẾT!',
+                    question: 'Trong các hoạt động tập thể chào mừng ngày 20-11, tinh thần quan trọng nhất là gì?',
+                    image: 'https://placehold.co/160x110/6d28d9/ffffff?text=Đoàn+Kết',
+                    options: [
+                        { text: 'A. Đoàn kết, hỗ trợ lẫn nhau và cùng chung sức hoàn thành nhiệm vụ.', isCorrect: true },
+                        { text: 'B. Tranh giành vị trí trung tâm để nổi bật một mình.', isCorrect: false },
+                        { text: 'C. Đùn đẩy công việc cho các bạn khác trong lớp.', isCorrect: false },
+                        { text: 'D. Không tham gia để ở nhà xem phim.', isCorrect: false }
+                    ],
+                    explanation: 'Tuyệt vời! Tinh thần đoàn kết giúp tập thể lớp luôn vững mạnh và đạt giải cao.'
+                }
+            ],
+
+            // VÒNG 6: Tổng Kết Tri Ân (Trắc nghiệm tổng kết)
+            [
+                {
+                    type: 'quiz',
+                    title: 'Vòng 6 - Câu hỏi 1: Khẩu hiệu truyền thống',
+                    instruction: 'CHỌN KHẨU HIỆU Ý NGHĨA NHẤT VỀ THẦY CÔ!',
+                    question: 'Câu tục ngữ hoặc thành ngữ nào dưới đây ca ngợi công ơn dạy dỗ của thầy cô?',
+                    image: 'https://placehold.co/160x110/059669/ffffff?text=Tục+Ngữ',
+                    options: [
+                        { text: 'A. "Muốn sang thì bắc cầu kiều / Muốn con hay chữ phải yêu lấy thầy".', isCorrect: true },
+                        { text: 'B. "Ăn quả nhớ kẻ trồng cây".', isCorrect: false },
+                        { text: 'C. "Học thầy không tày học bạn".', isCorrect: false },
+                        { text: 'D. Cả A và B đều đúng.', isCorrect: true }
+                    ],
+                    explanation: 'Chính xác! Các câu tục ngữ thành ngữ ca ngợi công lao to lớn của thầy cô giáo.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 6 - Câu hỏi 2: Người lái đò thầm lặng',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ HÌNH ẢNH SO SÁNH!',
+                    question: 'Vì sao nghề giáo thường được ví von hình ảnh "Người lái đò thầm lặng"?',
+                    image: 'https://placehold.co/160x110/7c3aed/ffffff?text=Người+Lái+Đò',
+                    options: [
+                        { text: 'A. Vì thầy cô tận tụy đưa bao thế hệ học sinh cập bến bờ tri thức thành công.', isCorrect: true },
+                        { text: 'B. Vì thầy cô chuyên nghề chèo thuyền trên sông lớn.', isCorrect: false },
+                        { text: 'C. Vì trường học nằm ở gần bến đò sông nước.', isCorrect: false },
+                        { text: 'D. Vì thầy cô hay đi du lịch bằng thuyền.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng vậy! Hình ảnh người lái đò đưa khách sang sông ví như thầy cô dìu dắt học trò.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 6 - Câu hỏi 3: Nhiệm vụ học sinh',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ TRÁCH NHIỆM!',
+                    question: 'Cách thiết thực nhất để đền đáp công ơn thầy cô ngay lúc này là gì?',
+                    image: 'https://placehold.co/160x110/2563eb/ffffff?text=Chăm+Ngoan',
+                    options: [
+                        { text: 'A. Chăm ngoan, học giỏi, vâng lời và tích cực rèn luyện đạo đức.', isCorrect: true },
+                        { text: 'B. Chỉ cần nói những lời hay ý đẹp mà không cần học.', isCorrect: false },
+                        { text: 'C. Tặng quà đắt tiền mỗi ngày đến lớp.', isCorrect: false },
+                        { text: 'D. Thường xuyên xin nghỉ học ở nhà.', isCorrect: false }
+                    ],
+                    explanation: 'Chính xác! Sự thành đạt và chăm ngoan của học trò là niềm vui lớn nhất của thầy cô.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 6 - Câu hỏi 4: Ý nghĩa tuần 9',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG VỀ CHỦ ĐỀ!',
+                    question: 'Qua chủ đề "Tôn sư trọng đạo" và tìm hiểu truyền thống nhà trường, em học được điều gì?',
+                    image: 'https://placehold.co/160x110/db2777/ffffff?text=Tuần+9',
+                    options: [
+                        { text: 'A. Trân trọng mái trường, biết ơn thầy cô và giữ gìn các truyền thống tốt đẹp.', isCorrect: true },
+                        { text: 'B. Cảm thấy việc học tập rất nặng nề và mệt mỏi.', isCorrect: false },
+                        { text: 'C. Không cần quan tâm đến bạn bè xung quanh.', isCorrect: false },
+                        { text: 'D. Quên đi lịch sử hình thành của trường.', isCorrect: false }
+                    ],
+                    explanation: 'Đúng rồi! Chủ đề mang lại bài học đạo đức sâu sắc cho mỗi học sinh.'
+                },
+                {
+                    type: 'quiz',
+                    title: 'Vòng 6 - Câu hỏi 5: Vòng nguyệt quế vinh quang',
+                    instruction: 'CHỌN ĐÁP ÁN ĐÚNG HOÀN THÀNH XUẤT SẮC!',
+                    question: 'Em đánh giá thế nào về hành trình chinh phục 6 vòng thử thách chủ đề Tuần 9?',
+                    image: 'https://placehold.co/160x110/1e3a8a/ffffff?text=Vinh+Quang',
+                    options: [
+                        { text: 'A. Vô cùng bổ ích, thú vị và giúp em thêm yêu quý mái trường, thầy cô!', isCorrect: true },
+                        { text: 'B. Bình thường và không có gì hấp dẫn.', isCorrect: false },
+                        { text: 'C. Quá khó và nhàm chán.', isCorrect: false },
+                        { text: 'D. Không muốn tham gia nữa.', isCorrect: false }
+                    ],
+                    explanation: 'Chúc mừng em đã hoàn thành xuất sắc toàn bộ 6 vòng chủ đề Tôn sư trọng đạo!'
+                }
+            ]
+        ];
+
+        let currentRoundIndex = 0;
+        let currentChallengeIndex = 0;
+        let score = 0;
+        let matchedCount = 0;
+
+        function playSound(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.currentTime = 0;
+                el.play().catch(e => console.log("Audio play blocked"));
+            }
+        }
+
+        function updateScore(points) {
+            score += points;
+            const scoreEl = document.getElementById('scoreDisplay');
+            scoreEl.innerText = score;
+            scoreEl.classList.add('scale-125', 'text-pink-600');
+            setTimeout(() => scoreEl.classList.remove('scale-125'), 200);
+        }
+
+        function resetScoreAndGame() {
+            playSound('sndPop');
+            score = 0;
+            const scoreEl = document.getElementById('scoreDisplay');
+            scoreEl.innerText = score;
+            returnToHome();
+        }
+
+        function startSpecificRound(roundIdx) {
+            playSound('sndPop');
+            document.getElementById('startScreen').classList.add('hidden');
+            currentRoundIndex = roundIdx;
+            currentChallengeIndex = 0;
+            loadChallenge();
+        }
+
+        function startGame() {
+            startSpecificRound(0);
+        }
+
+        function returnToHome() {
+            playSound('sndPop');
+            document.getElementById('levelCompleteModal').classList.add('hidden');
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('dndScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        function loadChallenge() {
+            document.getElementById('levelCompleteModal').classList.add('hidden');
+            document.getElementById('dndScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.add('hidden');
+            
+            if (currentRoundIndex >= roundsDataBank.length) {
+                showEndScreen();
+                return;
+            }
+
+            const roundChallenges = roundsDataBank[currentRoundIndex];
+            if (currentChallengeIndex >= roundChallenges.length) {
+                showRoundCompleteModal();
+                return;
+            }
+
+            const challengeData = roundChallenges[currentChallengeIndex];
+            if (challengeData.type === 'dnd') {
+                setupDnDChallenge(challengeData);
+            } else if (challengeData.type === 'quiz') {
+                setupQuizChallenge(challengeData);
+            }
+        }
+
+        let draggedItem = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+
+        function setupDnDChallenge(challengeData) {
+            const dndScreen = document.getElementById('dndScreen');
+            dndScreen.scrollTop = 0;
+            dndScreen.classList.remove('hidden');
+            
+            document.getElementById('dndLevelTitle').innerText = `Vòng ${currentRoundIndex + 1}`;
+            document.getElementById('dndInstruction').innerText = challengeData.instruction || "KÉO THẢ CÁC MỤC VÀO NHÓM ĐÚNG";
+            
+            const draggablesContainer = document.getElementById('dndDraggables');
+            const dropzonesContainer = document.getElementById('dndDropzones');
+            draggablesContainer.innerHTML = '';
+            dropzonesContainer.innerHTML = '';
+            matchedCount = 0;
+
+            const shuffledDraggables = [...challengeData.draggables].sort(() => 0.5 - Math.random());
+
+            shuffledDraggables.forEach(item => {
+                const el = document.createElement('div');
+                el.className = `draggable-item ${item.color} p-2.5 rounded-xl border-2 border-white shadow touch-none select-none text-center font-black text-xs sm:text-sm w-[46%] sm:w-[48%] z-35`;
+                el.dataset.match = item.match;
+                el.innerText = item.name;
+                el.addEventListener('pointerdown', handlePointerDown);
+                draggablesContainer.appendChild(el);
+            });
+
+            challengeData.targets.forEach(target => {
+                const el = document.createElement('div');
+                el.id = target.id;
+                el.className = `dropzone ${target.bg} flex flex-col items-center justify-center p-3 rounded-xl border-2 border-dashed transition-all w-full min-h-[90px] relative shadow-inner`;
+                el.innerHTML = `
+                    <i class="fas ${target.icon} text-lg sm:text-xl ${target.color} mb-1"></i>
+                    <span class="font-black text-xs sm:text-sm text-white text-center uppercase tracking-tight break-words px-1 leading-snug">${target.name}</span>
+                `;
+                dropzonesContainer.appendChild(el);
+            });
+
+            document.getElementById('dndFeedback').classList.add('hidden');
+        }
+
+        function handlePointerDown(e) {
+            draggedItem = e.currentTarget;
+            const rect = draggedItem.getBoundingClientRect();
+            
+            const ghost = draggedItem.cloneNode(true);
+            ghost.id = 'drag-ghost';
+            ghost.style.position = 'fixed';
+            ghost.style.left = rect.left + 'px';
+            ghost.style.top = rect.top + 'px';
+            ghost.style.width = rect.width + 'px';
+            ghost.style.height = rect.height + 'px';
+            ghost.style.zIndex = '9999';
+            ghost.style.pointerEvents = 'none';
+            ghost.style.transform = 'scale(1.1)';
+            ghost.style.opacity = '0.9';
+            
+            document.body.appendChild(ghost);
+            draggedItem.style.opacity = '0.3';
+            
+            dragOffsetX = e.clientX - rect.left;
+            dragOffsetY = e.clientY - rect.top;
+
+            document.addEventListener('pointermove', handlePointerMove);
+            document.addEventListener('pointerup', handlePointerUp);
+        }
+
+        function handlePointerMove(e) {
+            const ghost = document.getElementById('drag-ghost');
+            if (ghost) {
+                ghost.style.left = (e.clientX - dragOffsetX) + 'px';
+                ghost.style.top = (e.clientY - dragOffsetY) + 'px';
+            }
+        }
+
+        function handlePointerUp(e) {
+            document.removeEventListener('pointermove', handlePointerMove);
+            document.removeEventListener('pointerup', handlePointerUp);
+            
+            const ghost = document.getElementById('drag-ghost');
+            if (ghost) ghost.remove();
+            
+            if (!draggedItem) return;
+            draggedItem.style.opacity = '1';
+            
+            const elementBelow = document.elementFromPoint(e.clientX, e.clientY);
+            const dropzone = elementBelow ? elementBelow.closest('.dropzone') : null;
+            
+            if (dropzone) {
+                const matchId = draggedItem.dataset.match;
+                if (dropzone.id === matchId) {
+                    playSound('sndPop');
+                    updateScore(100);
+                    draggedItem.style.visibility = 'hidden';
+                    dropzone.classList.add('bg-green-600', 'scale-105');
+                    setTimeout(() => { dropzone.classList.remove('bg-green-600', 'scale-105'); }, 300);
+                    
+                    matchedCount++;
+                    const roundChallenges = roundsDataBank[currentRoundIndex];
+                    const challengeData = roundChallenges[currentChallengeIndex];
+                    if (matchedCount === challengeData.draggables.length) {
+                        playSound('sndWin');
+                        const feedbackEl = document.getElementById('dndFeedback');
+                        feedbackEl.classList.remove('hidden');
+                        feedbackEl.className = 'mt-3 p-3 rounded-xl font-black text-xs sm:text-sm bg-green-900 text-green-200 border-2 border-green-500 pop-anim';
+                        feedbackEl.innerHTML = `🌟 XUẤT SẮC! <div class="text-white mt-1">${challengeData.explanation}</div>`;
+                        
+                        setTimeout(() => {
+                            currentChallengeIndex++;
+                            loadChallenge();
+                        }, 2200);
+                    }
+                } else {
+                    playSound('sndWrong');
+                    dropzone.classList.add('bg-red-600');
+                    setTimeout(() => { dropzone.classList.remove('bg-red-600'); }, 300);
+                }
+            }
+            draggedItem = null;
+        }
+
+        function setupQuizChallenge(challengeData) {
+            const quizScreen = document.getElementById('quizScreen');
+            quizScreen.scrollTop = 0;
+            quizScreen.classList.remove('hidden');
+            
+            document.getElementById('quizLevelTitle').innerText = `Vòng ${currentRoundIndex + 1}`;
+            
+            document.getElementById('qCurrent').innerText = currentChallengeIndex + 1;
+            document.getElementById('quizProgress').style.width = `${((currentChallengeIndex) / roundsDataBank[currentRoundIndex].length) * 100}%`;
+            document.getElementById('quizInstruction').innerText = challengeData.instruction || "CHỌN ĐÁP ÁN ĐÚNG NHẤT";
+
+            document.getElementById('quizImage').src = challengeData.image;
+            document.getElementById('quizQuestion').innerText = challengeData.question;
+            
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+            
+            document.getElementById('nextQuestionBtnContainer').classList.add('hidden');
+            const feedbackEl = document.getElementById('quizFeedback');
+            feedbackEl.classList.add('hidden');
+
+            challengeData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                const letter = String.fromCharCode(65 + index); 
+                const colors = ['text-pink-700 bg-pink-100 border-pink-400', 'text-blue-700 bg-blue-100 border-blue-400', 'text-purple-700 bg-purple-100 border-purple-400', 'text-emerald-700 bg-emerald-100 border-emerald-400'];
+                
+                btn.className = `btn-3d w-full text-left p-2.5 sm:p-3 rounded-xl border-2 border-yellow-300 hover:border-yellow-400 font-black text-purple-950 text-xs sm:text-sm flex items-center gap-2.5 bg-white shadow`;
+                btn.innerHTML = `
+                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0 border ${colors[index % colors.length]}">${letter}</span>
+                    <span class="flex-1 whitespace-normal break-words">${opt.text}</span>
+                `;
+                
+                btn.onclick = () => handleAnswer(opt.isCorrect, btn, challengeData.explanation);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(isCorrect, clickedBtn, explanation) {
+            const buttons = document.getElementById('quizOptions').children;
+            Array.from(buttons).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-not-allowed', 'pointer-events-none');
+            });
+            
+            const feedbackEl = document.getElementById('quizFeedback');
+            feedbackEl.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSound('sndWin');
+                updateScore(150);
+                clickedBtn.classList.add('border-green-600', 'bg-green-200', 'text-green-950');
+                feedbackEl.className = `mt-2.5 p-3 rounded-xl font-black text-xs sm:text-sm shadow-md border bg-green-900 text-green-200 border-green-500 pop-anim`;
+                feedbackEl.innerHTML = `<div><i class="fas fa-check-circle text-green-400 mr-1.5"></i> CHÍNH XÁC! 🌟</div> <div class="text-white font-black mt-1">${explanation}</div>`;
+                createMiniConfetti();
+            } else {
+                playSound('sndWrong');
+                clickedBtn.classList.add('border-red-600', 'bg-red-200', 'text-red-950');
+                feedbackEl.className = `mt-2.5 p-3 rounded-xl font-black text-xs sm:text-sm shadow-md border bg-red-900 text-red-200 border-red-500 pop-anim`;
+                feedbackEl.innerHTML = `<div><i class="fas fa-times-circle text-red-400 mr-1.5"></i> CHƯA ĐÚNG! 💪</div> <div class="text-white font-black mt-1">${explanation}</div>`;
+            }
+
+            document.getElementById('nextQuestionBtnContainer').classList.remove('hidden');
+            setTimeout(() => {
+                const quizScreen = document.getElementById('quizScreen');
+                quizScreen.scrollTo({ top: quizScreen.scrollHeight, behavior: 'smooth' });
+            }, 100);
+        }
+
+        function nextQuestion() {
+            currentChallengeIndex++;
+            loadChallenge();
+        }
+
+        function showRoundCompleteModal() {
+            playSound('sndWin');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalScoreDisplay = document.getElementById('modalScoreDisplay');
+            const modalQuestionText = document.getElementById('modalQuestionText');
+            const modalBtnText = document.getElementById('modalBtnText');
+            
+            modalScoreDisplay.innerText = score;
+
+            if (currentRoundIndex < roundsDataBank.length - 1) {
+                modalTitle.innerText = `HOÀN THÀNH VÒNG ${currentRoundIndex + 1}!`;
+                modalQuestionText.innerHTML = `🌟 Tiếp tục sang <b>Vòng ${currentRoundIndex + 2}</b> nhé?`;
+                modalBtnText.innerHTML = `CHƠI TIẾP VÒNG KẾ <i class="fas fa-forward ml-1"></i>`;
+            } else {
+                modalTitle.innerText = `HOÀN TẤT 6 VÒNG CHỦ ĐỀ!`;
+                modalQuestionText.innerHTML = `🎉 Tuyệt vời! Bạn đã hoàn thành toàn bộ chủ đề Tôn sư trọng đạo!`;
+                modalBtnText.innerHTML = `XEM TỔNG KẾT <i class="fas fa-trophy ml-1"></i>`;
+            }
+            
+            document.getElementById('levelCompleteModal').classList.remove('hidden');
+        }
+
+        function nextLevel() {
+            currentRoundIndex++;
+            currentChallengeIndex = 0;
+            loadChallenge();
+        }
+
+        function showEndScreen() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('dndScreen').classList.add('hidden');
+            document.getElementById('levelCompleteModal').classList.add('hidden');
+            document.getElementById('endScreen').classList.remove('hidden');
+            
+            const finalScoreEl = document.getElementById('finalScore');
+            let currentScore = 0;
+            const targetScore = score;
+            const timer = setInterval(() => {
+                currentScore += Math.ceil(targetScore / 20);
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(timer);
+                }
+                finalScoreEl.innerText = currentScore;
+            }, 40);
+
+            playSound('sndWin');
+            createConfetti();
+        }
+
+        function nextGameSession() {
+            document.getElementById('endScreen').classList.add('hidden');
+            document.getElementById('confettiContainer').innerHTML = '';
+            startGame();
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['bg-yellow-400', 'bg-pink-500', 'bg-blue-400', 'bg-purple-500', 'bg-green-400'];
+            for (let i = 0; i < 35; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = `absolute w-3 h-3 ${colors[Math.floor(Math.random() * colors.length)]} rounded-full shadow`;
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.animation = `fall ${Math.random() * 2 + 1}s linear forwards`;
+                container.appendChild(confetti);
+            }
+            if (!document.getElementById('confettiKeyframes')) {
+                const style = document.createElement('style');
+                style.id = 'confettiKeyframes';
+                style.innerHTML = `@keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(105vh) rotate(720deg); opacity: 0; } }`;
+                document.head.appendChild(style);
+            }
+        }
+
+        function createMiniConfetti() {
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = `fixed w-2.5 h-2.5 bg-yellow-400 rounded-full z-50 pointer-events-none`;
+                particle.style.left = '50vw';
+                particle.style.top = '50vh';
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 45 + 20;
+                const tx = Math.cos(angle) * speed;
+                const ty = Math.sin(angle) * speed;
+                
+                particle.style.transition = 'transform 0.5s ease-out, opacity 0.5s ease-out';
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.style.transform = `translate(${tx}vw, ${ty}vh) scale(1.4)`;
+                    particle.style.opacity = '0';
+                }, 20);
+                setTimeout(() => particle.remove(), 550);
+            }
+        }
+
+        function toggleFullScreen() {
+            const icon = document.getElementById('fsIcon');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => console.log(err));
+                icon.classList.replace('fa-expand', 'fa-compress');
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    icon.classList.replace('fa-compress', 'fa-expand');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
